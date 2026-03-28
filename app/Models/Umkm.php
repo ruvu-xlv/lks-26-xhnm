@@ -43,6 +43,7 @@ class Umkm extends Model
     {
         return $this->belongsTo(User::class, 'user_id', 'id');
     }
+    
     public function scopeWhereSearch($query, $search)
     {
         $query->where(function ($query) use ($search) {
