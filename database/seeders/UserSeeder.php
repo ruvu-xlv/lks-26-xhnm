@@ -14,15 +14,46 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $arrayAdmin = [
+        $users = [
+            [
+                'name' => 'Super Admin',
+                'email' => 'superadmin@superadmin.com',
+                'password' => Hash::make('superadmin123'),
+                'role_id' => 1,
+            ],
             [
                 'name' => 'Admin',
                 'email' => 'admin@admin.com',
                 'password' => Hash::make('admin123'),
+                'role_id' => 2,
             ],
+            [
+                'name' => 'Manager',
+                'email' => 'manager@manager.com',
+                'password' => Hash::make('manager123'),
+                'role_id' => 3,
+            ],
+            [
+                'name' => 'UMKM 1',
+                'email' => 'umkm1@umkm.com',
+                'password' => Hash::make('umkm123'),
+                'role_id' => 4,
+            ],
+            [
+                'name' => 'UMKM 2',
+                'email' => 'umkm2@umkm.com',
+                'password' => Hash::make('umkm123'),
+                'role_id' => 4,
+            ],
+            [
+                'name' => 'UMKM 3',
+                'email' => 'umkm3@umkm.com',
+                'password' => Hash::make('umkm123'),
+                'role_id' => 4,
+            ]
         ];
 
-        foreach ($arrayAdmin as $value) {
+        foreach ($users as $value) {
             if ($create = User::create($value)) {
                 $create->fresh();
             }

@@ -19,7 +19,7 @@ class LoginController extends Controller
     public function __invoke(LoginRequest $request)
     {
         try {
-            $model = User::where(function ($query) use ($request) {
+            $model = User::with('role:id,name,slug')->where(function ($query) use ($request) {
                 $query->where('email', $request->input('email'));
             })->first();
 
@@ -33,7 +33,9 @@ class LoginController extends Controller
                     'email' => $model->email,
                     'type' => 'Bearer',
                     'token' => $token,
-                    'photo' => ""
+                    'photo_profile' => $model->photo_profile ?? null,
+                    'photo_ktp' => $model->photo_ktp ?? null,
+                    'role' => $model->role
                 ];
 
                 $success = api_format(true, ["email" => 'Berhasil masuk'], $loginData, []);
@@ -61,6 +63,7 @@ class LoginController extends Controller
             'type' => '',
             'token' => '',
             'photo' => '',
+            'role' => null
         ];
     }
 }

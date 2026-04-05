@@ -26,6 +26,9 @@ class User extends Authenticatable implements JWTSubject
         'name',
         'email',
         'password',
+        'role_id',
+        'photo_profile',
+        'photo_ktp'
     ];
 
     /**
@@ -51,6 +54,24 @@ class User extends Authenticatable implements JWTSubject
         ];
     }
 
+    // setiap user hanya punya 1 role
+    public function role()
+    {
+        return $this->belongsTo(Role::class, 'role_id', 'id');
+    }
+
+    public function hasRole($roles)
+    {
+        // Ambil role slug dari object atau string
+        $userRole = $this->role->slug ?? $this->role;
+
+        if (is_array($roles)) {
+            return in_array($userRole, $roles);
+        }
+
+        return $userRole === $roles;
+    }
+
     /**
      * Get the identifier that will be stored in the subject claim of the JWT.
      *
@@ -68,6 +89,40 @@ class User extends Authenticatable implements JWTSubject
      */
     public function getJWTCustomClaims()
     {
-        return [];
+        // Load relasi role kalo belum ke-load
+        if (!$this->relationLoaded('role')) {
+            $this->load('role');
+        }
+
+        return [
+            'role_id' => $this->role_id,
+            'role_slug' => $this->role->slug ?? null,
+            'role_name' => $this->role->name ?? null,
+        ];
+    }
+
+    public function scopeWhereSearch($query, $search)
+    {
+        $query->where(function ($query) use ($search) {
+            $query->where('name', 'LIKE', '%' . $search . '%')
+                ->orWhere('email', 'LIKE', '%' . $search . '%');
+        });
+    }
+
+    public function scopeApplyFilters($query, array $filters)
+    {
+        $filters = collect($filters);
+        if ($filters->get('search')) {
+            $query->whereSearch($filters->get('search'));
+        }
+    }
+
+    public function scopePaginateData($query, $limit)
+    {
+        if ($limit == 'all') {
+            return collect(['data' => $query->get()]);
+        }
+
+        return $query->paginate($limit);
     }
 }

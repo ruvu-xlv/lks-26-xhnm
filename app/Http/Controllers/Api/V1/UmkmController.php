@@ -16,11 +16,23 @@ class UmkmController extends Controller
     {
         try {
 
+            $user = auth()->user();
             $limit = (int) $request->query('per_page', 15);
             $page = (int) $request->query('page', 1);
             $queries = ['search', 'page'];
 
-            $models = Umkm::with(['user'])->applyFilters($request->only($queries))
+            $userRole = $user->role->slug ?? $user->role;
+
+            $models = Umkm::with(['user:id,name,email']);
+
+            // Kalau role-nya bukan admin, filter
+            if (!in_array($userRole, ['super-admin', 'admin', 'manager'])) {
+                $models = $models->whereHas('user', function ($query) use ($user) {
+                    $query->where('id', $user->id);
+                });
+            }
+
+            $models = $models->applyFilters($request->only($queries))
                 ->latest()
                 ->paginateData($limit)
                 ->appends(request()->query());
@@ -59,6 +71,9 @@ class UmkmController extends Controller
     public function show(Umkm $umkm)
     {
         try {
+            // Load relasi user biar data pemilik ikut keambil
+            $umkm->load('user:id,name,email,role_id', 'user.role:id,name,slug');
+
             $response = api_format(true, [], $umkm->toArray(), []);
             return response()->json($response, 200);
         } catch (\Exception $ex) {

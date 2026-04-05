@@ -28,7 +28,7 @@ class LoginRequest extends FormRequest
         $rules = [
             'email' => 'required:exists:users,email',
             'password' => 'required',
-            'device_name' => 'required|max:150',
+            'device_name' => 'nullable|max:150',
         ];
 
         return $rules;

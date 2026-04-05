@@ -17,6 +17,7 @@ class Umkm extends Model
         'description',
         'address',
         'phone',
+        'photo_store'
     ];
 
     protected $keyType = 'string';
@@ -27,7 +28,9 @@ class Umkm extends Model
 
     protected $hidden = [
         'created_at',
-        'updated_at'
+        'updated_at',
+        'user_id',
+        
     ];
 
     protected $casts = [
